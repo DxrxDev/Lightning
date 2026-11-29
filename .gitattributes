@@ -1,0 +1,15 @@
+* text eol=lf
+
+.gitignore     text eol=lf
+.gitattributes text eol=lf
+
+*.c   text eol=lf
+*.h   text eol=lf
+
+*.lua text eol=lf
+
+*.vert text eol=lf
+*.frag text eol=lf
+
+*.bat text eol=crlf
+*.cmd text eol=crlf

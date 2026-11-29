@@ -301,7 +301,7 @@ Vector3 GetPosOnLand( Vector2 inpos, CameraInfo ci ){
     return (Vector3){0, 0, 0};
 }
 
-int main(){
+int ApplicationEntry( const char *args, int argc ){
     InitWindow( 1280, 720, "HIYA", 0 );
 
     CreateDrawers();
@@ -380,13 +380,13 @@ int main(){
 
     UiComponentInfo daynightstatus = {
         .settings = UI_BASE_SETTINGS,
-        .type = UI_BAR,
-        .bar = {
+        .type = UI_PANEL,
+        /*.bar = {
             25, 25, 230, 30,
             .fg = { 0, 1, 0, 1 },
             .bg = { 1, 0, 0, 1 },
             .going = UI_LEFT_RIGHT
-        }
+	}*/
     };
 
     /*

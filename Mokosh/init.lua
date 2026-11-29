@@ -43,7 +43,11 @@ function MokoshStart( platform )
 end
 
 function CreateProject( name, outdir, type )
-	if mokosh.platform ~= platforms.linux then
+    if mokosh.platform == platforms.linux then
+        print "Creating a Linux project"
+    elseif mokosh.platform == platforms.windows then
+	print "Creating a Windows project"
+    else
         print "get gone"
 		os.exit(-1)
 	end
@@ -88,7 +92,13 @@ end
 function CreateCommandApp( proj )
     outdir = proj.outdir
 
-	ret = proj.program .. " -o" .. proj.outdir .. "/" .. proj.name .. ".out " .. "-std=c23 "
+    local name = proj.name
+    if mokosh.platform == platforms.linux then
+    elseif mokosh.platform == platforms.windows then
+        name = name..".exe -municode"
+    end
+
+	ret = proj.program .. " -o" .. proj.outdir .. "/" .. name .. " " .. "-std=c23 "
 
 	numFiles = #proj.files
 	for i = 1, numFiles do
