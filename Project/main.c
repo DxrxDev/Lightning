@@ -65,14 +65,14 @@ void CreateDrawers( void ){
             0, 1,
             DRTE_sampler, DRSE_fragment,
             .sampler = {
-                "HeightMap5.bmp"
+                "Heightmap.bmp"
             }
         },
         {
             0, 2,
             DRTE_sampler, DRSE_fragment,
             .sampler = {
-                "Buildings.bmp"
+                "Heightmap.bmp"
             }
         },
     };
@@ -204,7 +204,7 @@ void LandGridFill( MeshFillData data ){
 }
 
 void WorldCreate(){
-    DirectImage img = directimage_create_bmp("HeightMap2.bmp");
+    DirectImage img = directimage_create_bmp("Heightmap.bmp");
 
     uint32_t size = img.width * img.height;
 
@@ -304,11 +304,14 @@ Vector3 GetPosOnLand( Vector2 inpos, CameraInfo ci ){
 int ApplicationEntry( const char *args, int argc ){
     InitWindow( 1280, 720, "HIYA", 0 );
 
+    printf("1\n");
     CreateDrawers();
-
+    printf("2\n");
     WorldCreate();
-
-    ui = UiCreate( 0, 0, 1280, 720 );
+    printf("3\n");
+    printf("god have mercy\n");
+    
+    // ui = UiCreate( 0, 0, 1280, 720 );
 
     /* ECS example
     ComponentDefine comps[] = {
@@ -376,7 +379,7 @@ int ApplicationEntry( const char *args, int argc ){
             .colour = { 0.85, 0.75, 0.6, 1 }
         }
     };
-    UiAddComponent( ui, NULL, daynightbackground );
+    // UiAddComponent( ui, NULL, daynightbackground );
 
     UiComponentInfo daynightstatus = {
         .settings = UI_BASE_SETTINGS,
@@ -406,8 +409,9 @@ int ApplicationEntry( const char *args, int argc ){
     UiAddComponent( ui, NULL, blugg );
     */
     
-    UiRedraw( ui );
+    // UiRedraw( ui );
 
+    printf("just before loop\n");
     float timeofday = 0;
     while (AppRunning()){
         //WindowClearScreen( );
@@ -440,8 +444,8 @@ int ApplicationEntry( const char *args, int argc ){
             }
             
             e = e->next;
-        }
-
+	}
+	printf("fucking ay\n");
 
         Vector3 cammoving = camera_get_forward_XZ(ci);
         geebin = GetPosOnLand( (Vector2){0, 0}, ci );
@@ -511,7 +515,7 @@ int ApplicationEntry( const char *args, int argc ){
 
         WindowDraw( landdrawer, &lpc );
         WindowDraw( objdrawer, &m );
-        WindowDraw( UiGetDrawer(ui), 0 );
+        // WindowDraw( UiGetDrawer(ui), 0 );
         
         WindowFinishDrawing();
     }

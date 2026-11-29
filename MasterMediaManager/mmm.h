@@ -35,13 +35,17 @@ void                          directimage_destroy(DirectImage *di);
 
 #if defined(MMM_IMPLEMENTATION)
 DirectImage directimage_create_bmp(const char *file){
-    DirectImage ret;
+    DirectImage ret = { 0, 0, 0 };
     size_t filesize;
     void  *filedata;
 
     {
         FILE *fileread = fopen(file, "rb");
 
+        if (!fileread){
+            return ret;
+        }
+        
         fseek(fileread, 0, SEEK_END);
         filesize = ftell(fileread);
         fseek(fileread, 0, SEEK_SET);
@@ -94,13 +98,16 @@ DirectImage directimage_create_bmp(const char *file){
     return ret;
 }
 DirectImage directimage_dimentions_bmp(const char *file){
-    DirectImage ret;
+    DirectImage ret = { 0, 0, 0 };
     size_t filesize;
     void  *filedata;
 
     {
         FILE *fileread = fopen(file, "rb");
-
+        if (!fileread){
+            return ret;
+        }
+        
         fseek(fileread, 0, SEEK_END);
         filesize = ftell(fileread);
         fseek(fileread, 0, SEEK_SET);

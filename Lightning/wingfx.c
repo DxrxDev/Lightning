@@ -314,6 +314,11 @@ void GraphicsImagesCreate( Drawer dr, uint32_t num, const char **files ){
 
     for (uint32_t i = 0; i < num; ++i){
         DirectImage di = directimage_dimentions_bmp(files[i]);
+	if (di.width == 0 || di.height == 0){
+	  printf("okay so %s\n", files[i]);
+	    ExitOnError( "Couldn't find texture image!" );
+	}
+
         uint32_t thissize = (di.width * di.height) * 4;
 
         Vector2i dim = {di.width, di.height};
@@ -526,6 +531,7 @@ void GraphicsImagesCreate( Drawer dr, uint32_t num, const char **files ){
 }
 
 Return_t InitGraphics( ){
+    printf("Initialising Graphics... \n");
     Return_t r;
     r = CreateInstance();
     if (r != 0){
@@ -727,10 +733,8 @@ Return_t CreateSwapchain( ){
     gfx.surfaceformat = availableformats[usingformat];
     
     if (surfacecapabilities.currentExtent.width != UINT32_MAX){
-      printf("HE::LLLLLLL\n");
         gfx.extent = surfacecapabilities.currentExtent;
     }
-    else       printf("HE::Laaaaaa\n");
 
     uint32_t presmodecount = 0;
     vkGetPhysicalDeviceSurfacePresentModesKHR(gfx.physicaldevice, gfx.surface, &presmodecount, 0);
@@ -768,7 +772,7 @@ Return_t CreateSwapchain( ){
     };
 
     if (vkCreateSwapchainKHR(gfx.device, &sci, 0, &gfx.swapchain) != VK_SUCCESS){
-        return "Failed creating the swapchain";
+        ExitOnError( "Failed creating the swapchain" );
     }
 
     gfx.imagecount = 0;
