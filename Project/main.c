@@ -303,13 +303,8 @@ Vector3 GetPosOnLand( Vector2 inpos, CameraInfo ci ){
 
 int ApplicationEntry( const char *args, int argc ){
     InitWindow( 1280, 720, "HIYA", 0 );
-
-    printf("1\n");
     CreateDrawers();
-    printf("2\n");
     WorldCreate();
-    printf("3\n");
-    printf("god have mercy\n");
     
     // ui = UiCreate( 0, 0, 1280, 720 );
 
@@ -417,20 +412,12 @@ int ApplicationEntry( const char *args, int argc ){
         //WindowClearScreen( );
         WindowEvent *events = GetWindowEvents(), *e = events;
         while (1){
-            if (e->type == WET_Start){}
+            if (e->type == WET_Start || e->type == WET_Unknown){}
             else if (e->type == WET_End) break;
             else if (e->type == WET_Key){
-                if (e->val.key.key == 'q'){
+                if (e->val.key.key == 'Q'){
                     TerminateApp();
                 }
-                /*
-                else if (e->val.key.key == 'd'){
-                    ci.position.x += 1.0 / 60.0;
-                }
-                else if (e->val.key.key == 'a'){
-                    ci.position.x -= 1.0 / 60.0;
-                }
-                */
             }
             else if (e->type == WET_MouseClk){
             }
@@ -440,40 +427,39 @@ int ApplicationEntry( const char *args, int argc ){
                 //printf("%f %f | %f %f\n", e->val.geo.x, e->val.geo.y, e->val.geo.width, e->val.geo.height);
             }            
             else {
-                printf("You're missing out on data !\n");
+                printf("You're missing out on data ! (Type provided: %d)\n", e->type);
             }
             
             e = e->next;
 	}
-	printf("fucking ay\n");
 
         Vector3 cammoving = camera_get_forward_XZ(ci);
         geebin = GetPosOnLand( (Vector2){0, 0}, ci );
-        if(window_key_down('w')){
+        if(window_key_down('W')){
             ci.position.z += cammoving.z / 60.0;
             ci.position.x += cammoving.x / 60.0;
         }
-        if(window_key_down('s')){
+        if(window_key_down('S')){
             ci.position.z -= cammoving.z / 60.0;
             ci.position.x -= cammoving.x / 60.0;
         }
 
-        if(window_key_down('a')){
+        if(window_key_down('A')){
             ci.position.z -= cammoving.x / 60.0;
             ci.position.x += cammoving.z / 60.0;
         }
-        if(window_key_down('d')){
+        if(window_key_down('D')){
             ci.position.z += cammoving.x / 60.0;
             ci.position.x -= cammoving.z / 60.0;
         }
 
-        if(window_key_down('j'))
+        if(window_key_down('J'))
             ci.yaw -= 1.0 / 60.0;
-        if(window_key_down('l'))
+        if(window_key_down('L'))
             ci.yaw += 1.0 / 60.0;
-        if(window_key_down('i'))
+        if(window_key_down('I'))
             ci.pitch += 1.0 / 60.0;
-        if(window_key_down('k'))
+        if(window_key_down('K'))
             ci.pitch -= 1.0 / 60.0;
 
         //if (window_key_down('t'))

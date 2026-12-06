@@ -12,12 +12,63 @@
 /* WINDOW BASE STUFF */
 
 enum WindowEventType {
-    WET_Start = 0,
+	WET_Unknown = 0,
+    WET_Start,
     WET_End,
     WET_Key,
     WET_MouseClk,
     WET_MouseMove,
     WET_Geometry
+};
+
+enum WindowKey {
+	WK_None = 0,
+	WK_LShift,
+	WK_RShift,
+	WK_LCtrl,
+	WK_RCtrl,
+	WK_LAlt,
+	WK_RAlt,
+
+	WK_Esc,
+
+	WK_A = 'A',
+	WK_B = 'B',
+	WK_C = 'C',
+	WK_D = 'D',
+	WK_E = 'E',
+	WK_F = 'F',
+	WK_G = 'G',
+	WK_H = 'H',
+	WK_I = 'I',
+	WK_J = 'J', 
+	WK_K = 'K',
+	WK_L = 'L',
+	WK_M = 'M',
+	WK_N = 'N',
+	WK_O = 'O',
+	WK_P = 'P',
+	WK_Q = 'Q',
+	WK_R = 'R',
+	WK_S = 'S',
+	WK_T = 'T',
+	WK_U = 'U',
+	WK_V = 'V',
+	WK_W = 'W',
+	WK_X = 'X',
+	WK_Y = 'Y',
+	WK_Z = 'Z',
+
+	WK_0 = '0',
+	WK_1 = '1',
+	WK_2 = '2',
+	WK_3 = '3',
+	WK_4 = '4',
+	WK_5 = '5',
+	WK_6 = '6',
+	WK_7 = '7',
+	WK_8 = '8',
+	WK_9 = '9'
 };
 
 #define NUMBER_MOUSE_BUTTONS 3

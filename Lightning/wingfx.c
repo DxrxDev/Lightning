@@ -749,8 +749,6 @@ Return_t CreateSwapchain( ){
     uint32_t queuefamilies[2] = {
         gfx.graphics_i, gfx.present_i
     };
-
-    printf("what the %d %d\n", gfx.extent.width, gfx.extent.height );
     
     VkSwapchainCreateInfoKHR sci = {
         .sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR,
@@ -2016,7 +2014,7 @@ void WindowFinishDrawing( ){
     VkResult r = vkQueueSubmit( gfx.graphics, 1, &submit, gfx.feninflight );
     if (r == VK_SUCCESS || r == VK_SUBOPTIMAL_KHR){}
     else {
-        printf("Failure Submitting draw command... fuck %d\n", r);
+        printf("Failure Submitting draw command... darn %d\n", r);
     }
     
 

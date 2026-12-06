@@ -4,7 +4,7 @@
 #include <vulkan/vulkan_win32.h>
 #define SURFACE_PLATFORM_VK_EXTENSION VK_KHR_WIN32_SURFACE_EXTENSION_NAME
 
-static struct WingFX_instance{
+static struct WingFX_instance {
     bool running;
     const char *title;
 
@@ -18,6 +18,16 @@ static struct WingFX_instance{
     HWND window;
 } wfx;
 
+uint32_t KeyGetFromVK( WPARAM key ){
+	if ( 'A' <= key && key <= 'Z'  ){
+		return key;
+	}
+
+	// TODO: get rest of keys, basic latin is good enough for now tho.
+
+	return 0;
+}
+
 int WINAPI wWinMain( HINSTANCE hInstance, HINSTANCE pPrevInstance, PWSTR pCmdLine, int nCmdShow ){
     wfx.conn = hInstance;
     ApplicationEntry( 0, 0 );
@@ -28,12 +38,11 @@ int WINAPI wWinMain( HINSTANCE hInstance, HINSTANCE pPrevInstance, PWSTR pCmdLin
 int64_t WINAPI WindowProcessor( HWND window, uint32_t msg, uint64_t wparam, int64_t lparam ){
     switch (msg){
     case WM_CLOSE:{
-      wfx.running = false;
-    }
-    }
-  
+		wfx.running = false;
+    } break;
+	}
     return DefWindowProcW( window, msg, wparam, lparam );
-};
+}
 
 Return_t InitGraphics( );
 void InitWindow ( uint32_t width, uint32_t height, const char *title, enum WindowCreationFlags flag ){
@@ -54,7 +63,7 @@ void InitWindow ( uint32_t width, uint32_t height, const char *title, enum Windo
 	windowclass,
 	L"need to convert title to wide chars",
 	WS_OVERLAPPEDWINDOW,
-	1280, 720,
+	CW_USEDEFAULT, CW_USEDEFAULT,
 	width, height,
 	NULL, NULL,
 	wfx.conn, NULL
@@ -84,189 +93,131 @@ nodisc bool AppRunning( ){
 }
 
 nodisc WindowEvent *GetWindowEvents( void ){
-    /*
-    xcb_generic_event_t *event;
-    WindowEvent *ret = malloc(sizeof(WindowEvent));
-    ret->type = WET_Start;
-    WindowEvent *on = ret;
-    while ((event = xcb_poll_for_event(wfx.conn))){
-        switch (event->response_type & ~0x80){
-            case XCB_DESTROY_NOTIFY:{
-                xcb_destroy_notify_event_t *e =
-                    (xcb_destroy_notify_event_t *)event;
+	WindowEvent *ret = NEW_STRUCT( WindowEvent );
+	ret->type = WET_Start;
+	WindowEvent *on = ret;
+	
+	MSG event;
 
-                if (e->window != wfx.window)
-                    break;
-                wfx.running = false; 
-            } break;
-            case XCB_CLIENT_MESSAGE:{
-                xcb_client_message_event_t *e =
-                    (xcb_client_message_event_t *)event;
-                
-                if (e->window != wfx.window)
-                    break;
+	while (PeekMessageW( &event, 0, 0, 0, PM_REMOVE )){
+		TranslateMessage( &event );
+		DispatchMessage( &event );
 
-                if (e->data.data32[0] == wfx.deletewin)
-                    wfx.running = false;
-            }; break;
-            case XCB_KEY_PRESS:{
-                xcb_key_press_event_t e = *(xcb_key_press_event_t *)event;
-                    
-                xcb_keysym_t ks;
-                if (e.detail == 0x32)
-                    break;
-                    
-                ks = xcb_key_symbols_get_keysym(wfx.symbols, e.detail, 0);
-                    
-                ret->next = malloc(sizeof(WindowEvent));
-                on = ret->next;
+		if (event.message == WM_NULL){
+			break;
+		}
+		on->next = NEW_STRUCT( WindowEvent );
+		on = on->next;
+		
+		switch (event.message){
+		case WM_SYSKEYDOWN: // followthrough
+		case WM_KEYDOWN:{
+			/* theres a on of cool stuff for lparam :0 <https://learn.microsoft.com/en-us/windows/win32/inputdev/wm-keydown> */
+			WPARAM key = event.wParam;
+			uint32_t k = KeyGetFromVK( key );
 
-                *on = (WindowEvent){
-                    WET_Key,
-                    {.key = (struct WE_Key){
-                        ks,
-                        true, false, false
-                    }},
-                    0
-                };
+			*on = (WindowEvent){
+                WET_Key,
+                {.key = (struct WE_Key){
+                    k,
+                    true, false, false
+                }},
+                nullptr
+            };
 
-                if (ks > 0 && ks < UCHAR_MAX)
-                    wfx.keys[ks] = true;
-                
-            } break;
-            case XCB_KEY_RELEASE:{
-                xcb_key_release_event_t e = *(xcb_key_release_event_t *)event;
-                    
-                xcb_keysym_t ks;
-                if (e.detail == 0x32)
-                    break;
+			wfx.keys[k] = true;
+		} break;
 
-                ks = xcb_key_symbols_get_keysym(wfx.symbols, e.detail, 0);
-                    
-                ret->next = malloc(sizeof(WindowEvent));
-                on = ret->next;
+		case WM_SYSKEYUP: // followthrough
+		case WM_KEYUP:{
+			WPARAM key = event.wParam;
+			uint32_t k = KeyGetFromVK( key );
+			
+			*on = (WindowEvent){
+                WET_Key,
+                {.key = (struct WE_Key){
+                    k,
+                    false, false, false
+                }},
+                nullptr
+            };
 
-                *on = (WindowEvent){
-                    WET_Key,
-                    {.key = (struct WE_Key){
-                        ks,
-                        false, false, false
-                    }},
-                    0
-                };
+			wfx.keys[k] = false;
+		} break;
 
-                if (ks > 0 && ks < UCHAR_MAX)
-                    wfx.keys[ks] = false;
-            } break;
-            case XCB_BUTTON_PRESS:{
-                xcb_button_press_event_t e = *(xcb_button_press_event_t *)event;
-                xcb_button_t button = e.detail;
-                    
-                ret->next = malloc(sizeof(WindowEvent));
-                on = ret->next;
+		case WM_LBUTTONDOWN: {
+			*on = (WindowEvent){
+				WET_MouseClk,
+				{.mc = (struct WE_MouseClk){MB_Left, 1}},
+				nullptr
+			};
+			wfx.mouse[0] = true;
+		} break;
+		case WM_LBUTTONUP: {
+			*on = (WindowEvent){
+				WET_MouseClk,
+				{.mc = (struct WE_MouseClk){MB_Left, 0}},
+				nullptr
+			};
+			wfx.mouse[0] = false;
+		} break;
 
+		case WM_MBUTTONDOWN: {
+			*on = (WindowEvent){
+				WET_MouseClk,
+				{.mc = (struct WE_MouseClk){MB_Middle, 1}},
+				nullptr
+			};
+			wfx.mouse[1] = true;
+		} break;
+		case WM_MBUTTONUP: {
+			*on = (WindowEvent){
+				WET_MouseClk,
+				{.mc = (struct WE_MouseClk){MB_Middle, 0}},
+				nullptr
+			};
+			wfx.mouse[1] = false;
+		} break;
 
-                uint32_t buttontype;
-                switch (button){
-                    case 1:{buttontype = MB_Left;} break;
-                    case 2:{buttontype = MB_Middle;} break;
-                    case 3:{buttontype = MB_Right;} break;
-                }
+		case WM_RBUTTONDOWN: {
+			*on = (WindowEvent){
+				WET_MouseClk,
+				{.mc = (struct WE_MouseClk){MB_Right, 1}},
+				nullptr
+			};
+			wfx.mouse[2] = true;
+		} break;
+		case WM_RBUTTONUP: {
+			*on = (WindowEvent){
+				WET_MouseClk,
+				{.mc = (struct WE_MouseClk){MB_Right, 0}},
+				nullptr
+			};
+			wfx.mouse[2] = false;
+		} break;
 
-                    
-                *on = (WindowEvent){
-                    WET_MouseClk,
-                    {.mc = (struct WE_MouseClk){
-                        buttontype, true
-                    }},
-                    0
-                };
-            } break;
-            case XCB_BUTTON_RELEASE:{
-                xcb_button_release_event_t e = *(xcb_button_release_event_t *)event;
-                xcb_button_t button = e.detail;
-                    
-                ret->next = malloc(sizeof(WindowEvent));
-                on = ret->next;
+		case WM_MOUSEMOVE: {
+			float x = (float)LOWORD(event.lParam), y = (float)HIWORD(event.lParam);
+			*on = (WindowEvent){
+				WET_MouseMove,
+				{.mm = (struct WE_MouseMove){ x, y }},
+				nullptr
+			};
+			wfx.mpos = (Vector2){x, y};
+		} break;
 
-                uint32_t buttontype;
-                switch (button){
-                    case 1:{buttontype = MB_Left;} break;
-                    case 2:{buttontype = MB_Middle;} break;
-                    case 3:{buttontype = MB_Right;} break;
-                }
+		default: {
+			*on = (WindowEvent){
+				WET_Unknown, {}, nullptr
+			};
+		} break;
+		}
+	}
 
-                *on = (WindowEvent){
-                    WET_MouseClk,
-                    {.mc = (struct WE_MouseClk){
-                        buttontype, false
-                    }},
-                    0
-                };
-            } break;
-            case XCB_MOTION_NOTIFY:{
-                xcb_motion_notify_event_t e = *(xcb_motion_notify_event_t*)event;
-                if (e.event != wfx.window) break;
-
-                ret->next = malloc(sizeof(WindowEvent));
-                on = ret->next;
-
-                wfx.mpos = (Vector2){
-                    (float)e.event_x, (float)e.event_y,
-                };
-
-                *on = (WindowEvent){
-                    WET_MouseMove,
-                    {.mm = (struct WE_MouseMove){
-                        (float)e.event_x,
-                        (float)e.event_y,
-                        (float)e.root_x,
-                        (float)e.root_y
-                    }},
-                    0
-                };
-            } break;
-            case XCB_CONFIGURE_NOTIFY:{
-                xcb_configure_notify_event_t e = *(xcb_configure_notify_event_t*)event;
-                if (e.event != wfx.window) break;
-
-                ret->next = malloc(sizeof(WindowEvent));
-                on = ret->next;
-
-                *on = (WindowEvent){
-                    WET_Geometry,
-                    {.mm = (struct WE_MouseMove){
-                        (float)e.x,
-                        (float)e.y,
-                        (float)e.width,
-                        (float)e.height
-                    }},
-                    0
-                };
-                wfx.width = e.width;
-                wfx.height = e.height;
-            } break;
-            case XCB_EXPOSE: {
-                xcb_expose_event_t e = *(xcb_expose_event_t*)event;
-                printf("WINDOW EXPOSE EVENT { %d, %d }\n", e.width, e.height);
-                uint32_t vals[] = {wfx.width, wfx.height};
-                xcb_configure_window( wfx.conn, wfx.window, XCB_CONFIG_WINDOW_WIDTH | XCB_CONFIG_WINDOW_HEIGHT, vals );
-                wfx.width = e.width; wfx.height = e.height;
-            } break;
-            case 0: break;
-            default: {
-                printf("Unhandled Window Event: %d\n", (event->response_type & ~0x80));
-            } break;
-            }
-        }
-        on->next = malloc(sizeof(WindowEvent));
-        on->next->type = WET_End;
-
-        xcb_flush( wfx.conn );
-
-        return ret;
-    */
-    return NULL;
+	
+	on->next = NEW_STRUCT( WindowEvent );
+	on->next->type = WET_End;
+    return ret;
 }
 
 /*

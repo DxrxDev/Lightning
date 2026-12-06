@@ -11,6 +11,8 @@ extern void exit(int32_t);
 #define nodisc [[__nodiscard__]]
 typedef const char *Return_t; 
 
+#define NEW_STRUCT( x ) (x *)malloc( sizeof( x ) )
+
 /* SYSTEM STUFF */
 #define ezd() printf("got to line %d", __LINE__); // easy debug
 
